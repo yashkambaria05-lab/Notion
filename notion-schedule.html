@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Grind — Schedule</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #191919;
+    --surface: #222222;
+    --surface2: #2a2a2a;
+    --border: #333333;
+    --text: #e8e8e6;
+    --text-muted: #8a8a85;
+    --text-dim: #555550;
+
+    --landing:   #f5c842;
+    --dsa:       #ff6b6b;
+    --reset:     #69db7c;
+    --cs:        #74c0fc;
+    --project:   #da77f2;
+    --reward:    #ff922b;
+    --log:       #63e6be;
+    --wind:      #a9e34b;
+    --sleep:     #91a7ff;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* ── Cover ── */
+  .cover {
+    width: 100%;
+    height: 200px;
+    background: linear-gradient(135deg,
+      #0f0f0f 0%,
+      #1a0a2e 30%,
+      #16213e 60%,
+      #0f3460 100%);
+    position: relative;
+    overflow: hidden;
+  }
+  .cover::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 60% 80% at 20% 50%, rgba(100,60,255,.25) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 60% at 80% 30%, rgba(255,107,107,.15) 0%, transparent 60%);
+  }
+  .cover-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  /* ── Page wrapper ── */
+  .page {
+    max-width: 780px;
+    margin: -40px auto 0;
+    padding: 0 48px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── Icon + Title ── */
+  .page-icon {
+    font-size: 56px;
+    line-height: 1;
+    margin-bottom: 16px;
+    filter: drop-shadow(0 4px 20px rgba(0,0,0,.6));
+  }
+  .page-title {
+    font-size: 42px;
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    color: #f0f0ee;
+    line-height: 1.1;
+    margin-bottom: 6px;
+  }
+  .page-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    margin-bottom: 32px;
+  }
+
+  /* ── Divider ── */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 24px 0;
+  }
+
+  /* ── Progress strip ── */
+  .progress-bar {
+    height: 4px;
+    background: var(--surface2);
+    border-radius: 99px;
+    overflow: hidden;
+    margin-bottom: 32px;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--dsa), var(--sleep));
+    border-radius: 99px;
+    transition: width .6s cubic-bezier(.4,0,.2,1);
+  }
+  .progress-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    text-align: right;
+    margin-top: 6px;
+    margin-bottom: 28px;
+  }
+
+  /* ── Section label ── */
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 12px;
+    padding-left: 4px;
+  }
+
+  /* ── Block cards ── */
+  .blocks { display: flex; flex-direction: column; gap: 6px; }
+
+  .block {
+    display: grid;
+    grid-template-columns: 20px 140px 1fr;
+    align-items: start;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid transparent;
+    transition: border-color .2s, background .2s, transform .15s;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+  .block::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    border-radius: 3px 0 0 3px;
+    background: var(--accent);
+  }
+  .block:hover {
+    background: var(--surface2);
+    border-color: var(--border);
+    transform: translateX(2px);
+  }
+  .block.done {
+    opacity: .45;
+  }
+  .block.done .block-title { text-decoration: line-through; }
+
+  /* Accent per block */
+  .block[data-type="landing"]  { --accent: var(--landing); }
+  .block[data-type="dsa"]      { --accent: var(--dsa); }
+  .block[data-type="reset"]    { --accent: var(--reset); }
+  .block[data-type="cs"]       { --accent: var(--cs); }
+  .block[data-type="project"]  { --accent: var(--project); }
+  .block[data-type="reward"]   { --accent: var(--reward); }
+  .block[data-type="log"]      { --accent: var(--log); }
+  .block[data-type="wind"]     { --accent: var(--wind); }
+  .block[data-type="sleep"]    { --accent: var(--sleep); }
+
+  /* Checkbox */
+  .check {
+    width: 18px; height: 18px;
+    border-radius: 5px;
+    border: 1.5px solid #444;
+    background: transparent;
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background .15s, border-color .15s;
+    position: relative;
+    margin-top: 2px;
+  }
+  .check:checked {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .check:checked::after {
+    content: '';
+    position: absolute;
+    left: 4px; top: 1px;
+    width: 6px; height: 10px;
+    border: 2px solid #fff;
+    border-top: none;
+    border-left: none;
+    transform: rotate(45deg);
+  }
+  .check:hover:not(:checked) { border-color: var(--accent); }
+
+  /* Time */
+  .block-time {
+    font-family: 'DM Mono', monospace;
+    font-size: 10.5px;
+    color: var(--text-muted);
+    line-height: 1.5;
+    padding-top: 2px;
+    white-space: pre-line;
+  }
+
+  /* Content */
+  .block-content {}
+  .block-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 3px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 9.5px;
+    font-weight: 400;
+    padding: 2px 7px;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+    color: var(--accent);
+    letter-spacing: .05em;
+    flex-shrink: 0;
+  }
+  .block-focus {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  /* Sub-tasks */
+  .subtasks {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding-left: 2px;
+    display: none;
+  }
+  .block:hover .subtasks, .subtasks.open { display: flex; }
+  .subtask {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .subtask input[type=checkbox] {
+    width: 14px; height: 14px;
+    border-radius: 3px;
+    border: 1.5px solid #444;
+    background: transparent;
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+    position: relative;
+    flex-shrink: 0;
+    transition: background .15s;
+  }
+  .subtask input:checked { background: var(--accent); border-color: var(--accent); }
+  .subtask input:checked::after {
+    content: '';
+    position: absolute;
+    left: 3px; top: 0px;
+    width: 5px; height: 8px;
+    border: 1.5px solid #fff;
+    border-top: none; border-left: none;
+    transform: rotate(45deg);
+  }
+  .subtask input:checked + span { text-decoration: line-through; opacity: .5; }
+
+  /* ── Stats row ── */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    text-align: center;
+  }
+  .stat-val {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    color: var(--text);
+  }
+  .stat-lbl {
+    font-family: 'DM Mono', monospace;
+    font-size: 9.5px;
+    color: var(--text-muted);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  /* ── Footer ── */
+  .footer {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text-dim);
+    text-align: center;
+    margin-top: 48px;
+    letter-spacing: .06em;
+  }
+
+  /* Animate in */
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .block {
+    animation: slideUp .35s ease both;
+  }
+  .block:nth-child(1)  { animation-delay: .04s; }
+  .block:nth-child(2)  { animation-delay: .08s; }
+  .block:nth-child(3)  { animation-delay: .12s; }
+  .block:nth-child(4)  { animation-delay: .16s; }
+  .block:nth-child(5)  { animation-delay: .20s; }
+  .block:nth-child(6)  { animation-delay: .24s; }
+  .block:nth-child(7)  { animation-delay: .28s; }
+  .block:nth-child(8)  { animation-delay: .32s; }
+  .block:nth-child(9)  { animation-delay: .36s; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="cover-grid"></div>
+</div>
+
+<div class="page">
+  <div class="page-icon">⚡</div>
+  <h1 class="page-title">Daily Grind</h1>
+  <p class="page-sub">Afternoon → Night · Everyday Schedule · v1.0</p>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-val">6.5<span style="font-size:14px;font-weight:400">h</span></div>
+      <div class="stat-lbl">Deep Work</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val">1<span style="font-size:14px;font-weight:400">h</span></div>
+      <div class="stat-lbl">Reward Time</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val">8<span style="font-size:14px;font-weight:400">h</span></div>
+      <div class="stat-lbl">Sleep Goal</div>
+    </div>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="progress-label" id="progressLabel">0 / 9 blocks completed</div>
+
+  <div class="section-label">Today's Blocks</div>
+
+  <div class="blocks" id="blocks">
+
+    <!-- 1. Landing -->
+    <div class="block" data-type="landing">
+      <input type="checkbox" class="check" data-block="0" onchange="updateProgress()">
+      <div class="block-time">03:30 PM
+→ 03:45 PM</div>
+      <div class="block-content">
+        <div class="block-title">
+          🛬 The Landing
+          <span class="tag">15 MIN</span>
+        </div>
+        <div class="block-focus">Drop college gear, quick snack, check Notion.</div>
+        <div class="subtasks">
+          <div class="subtask"><input type="checkbox"><span>Drop bag & change</span></div>
+          <div class="subtask"><input type="checkbox"><span>Grab a quick snack</span></div>
+          <div class="subtask"><input type="checkbox"><span>Open Notion — check today's tasks</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. DSA Sprint -->
+    <div class="block" data-type="dsa">
+      <input type="checkbox" class="check" data-block="1" onchange="updateProgress()">
+      <div class="block-time">03:45 PM
+→ 05:15 PM</div>
+      <div class="block-content">
+        <div class="block-title">
+          🔥 DSA Sprint
+          <span class="tag">90 MIN</span>
+        </div>
+        <div class="block-focus">20m Warm-up · 40m Hard Focus · 30m Review</div>
+        <div class="subtasks">
+          <div class="subtask"><input type="checkbox"><span>⏱ 20m — Warm-up (revisit yesterday's problem)</span></div>
+          <div class="subtask"><input type="checkbox"><span>⏱ 40m — Hard Focus (new problem, no hints)</span></div>
+          <div class="subtask"><input type="checkbox"><span>⏱ 30m — Review solution + write key insight in Notion</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Reset -->
+    <div class="block" data-type="reset">
+      <input type="checkbox" class="check" data-block="2" onchange="updateProgress()">
+      <div class="block-time">05:15 PM
+→ 05:45 PM</div>
+      <div class="block-content">
+        <div class="block-title">
+          🥗 The Reset
+          <span class="tag">30 MIN</span>
+        </div>
+        <div class="block-focus">Dinner — quick and healthy. No screens allowed.</div>
+        <div class="subtasks">
+          <div class="subtask"><input type="checkbox"><span>Eat away from desk</span></div>
+          <div class="subtask"><input type="checkbox"><span>No phone / laptop during dinner</span></div>
+          <div class="subtask"><input type="checkbox"><span>Short walk or stretch (optional)</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. CS Fundamentals -->
+    <div class="block" data-type="cs">
+      <input type="checkbox" class="check" data-block="3" onchange="updateProgress()">
+      <div class="block-time">05:45 PM
+→ 06:45 PM</div>
+      <div class="block-content">
+        <div class="block-title">
+          📚 CS Fundamentals
+          <span class="tag">60 MIN</span>
+        </div>
+        <div class="block-focus">OS (Thu) · DBMS (Sat) · DSA Part 2 (Mon–Wed)</div>
+        <div class="subtasks">
+          <div class="subtask"><input type="checkbox"><span>Pick today's subject (see rotation above)</span></div>
+          <div class="subtask"><input type="checkbox"><span>Read / watch → take structured notes</span></div>
+          <div class="subtask"><input type="checkbox"><span>Log 3 key takeaways in Notion</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. Project Block -->
+    <div class="block" data-type="project">
+      <input type="checkbox" class="check" data-block="4" onchange="updateProgress()">
+      <div class="block-time">06:45 PM
+→ 08:15 PM</div>
+      <div class="block-content">
+        <div class="block-title">
+          🛠 Project Block
+          <span class="tag">90 MIN</span>
+        </div>
+        <div class="block-focus">Microservice coding & System Design</div>
+        <div class="subtasks">
+          <div class="subtask"><input type="checkbox"><span>Review yesterday's PR / design doc</span></div>
+          <div class="subtask"><input type="checkbox"><span>Code session — one focused feature</span></div>
+          <div class="subtask"><input type="checkbox"><span>Update project board in Notion</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. Reward -->
+    <div class="block" data-type="reward">
+      <input type="checkbox" class="check" data-block="5" onchange="updateProgress()">
+      <div class="block-time">08:15 PM
+→ 09:15 PM</div>
+      <div class="block-content">
+        <div class="block-title">
+          🎮 The Reward
+          <span class="tag">60 MIN</span>
+        </div>
+        <div class="block-focus">Anime · Gaming · Free Time. Your 1-hour escape.</div>
+        <div class="subtasks">
+          <div class="subtask"><input type="checkbox"><span>You earned this — enjoy fully, no guilt</span></div>
+          <div class="subtask"><input type="checkbox"><span>Set a hard alarm for 09:15 PM</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. Log & Prep -->
+    <div class="block" data-type="log">
+      <input type="checkbox" class="check" data-block="6" onchange="updateProgress()">
+      <div class="block-time">09:15 PM
+→ 09:45 PM</div>
+      <div class="block-content">
+        <div class="block-title">
+          📝 Log & Prep
+          <span class="tag">30 MIN</span>
+        </div>
+        <div class="block-focus">Update Notion logs · Prep bag for college tomorrow.</div>
+        <div class="subtasks">
+          <div class="subtask"><input type="checkbox"><span>Fill daily log (wins, blockers, energy level)</span></div>
+          <div class="subtask"><input type="checkbox"><span>Set tomorrow's top-3 priorities in Notion</span></div>
+          <div class="subtask"><input type="checkbox"><span>Pack college bag — books, charger, ID</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. Wind Down -->
+    <div class="block" data-type="wind">
+      <input type="checkbox" class="check" data-block="7" onchange="updateProgress()">
+      <div class="block-time">09:45 PM
+→ 10:00 PM</div>
+      <div class="block-content">
+        <div class="block-title">
+          🌙 Wind Down
+          <span class="tag">15 MIN</span>
+        </div>
+        <div class="block-focus">No blue light. Stretches or reading.</div>
+        <div class="subtasks">
+          <div class="subtask"><input type="checkbox"><span>Phone on Do Not Disturb + face-down</span></div>
+          <div class="subtask"><input type="checkbox"><span>Light stretches or 2 pages of a book</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 9. Lights Out -->
+    <div class="block" data-type="sleep">
+      <input type="checkbox" class="check" data-block="8" onchange="updateProgress()">
+      <div class="block-time">10:00 PM
+SHARP</div>
+      <div class="block-content">
+        <div class="block-title">
+          😴 Lights Out
+          <span class="tag">8 HOURS</span>
+        </div>
+        <div class="block-focus">8 Hours of Sleep Starts Now. No exceptions.</div>
+        <div class="subtasks">
+          <div class="subtask"><input type="checkbox"><span>Alarm set for 06:00 AM</span></div>
+          <div class="subtask"><input type="checkbox"><span>Screens off, room dark</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="footer">made in notion · daily grind template · ⚡ stay locked in</div>
+</div>
+
+<script>
+  const TOTAL = 9;
+
+  function updateProgress() {
+    const checks = document.querySelectorAll('.check');
+    let done = 0;
+    checks.forEach((cb, i) => {
+      const block = cb.closest('.block');
+      if (cb.checked) {
+        done++;
+        block.classList.add('done');
+        // show subtasks when expanding
+      } else {
+        block.classList.remove('done');
+      }
+    });
+    const pct = Math.round((done / TOTAL) * 100);
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressLabel').textContent =
+      `${done} / ${TOTAL} blocks completed — ${pct}%`;
+  }
+
+  // Toggle subtasks on click anywhere in block
+  document.querySelectorAll('.block').forEach(block => {
+    block.addEventListener('click', e => {
+      if (e.target.type === 'checkbox') return;
+      const st = block.querySelector('.subtasks');
+      if (st) st.classList.toggle('open');
+    });
+  });
+
+  // Open subtasks by default on hover via CSS, but also make click sticky
+  updateProgress();
+</script>
+</body>
+</html>
